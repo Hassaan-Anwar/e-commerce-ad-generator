@@ -24,7 +24,7 @@ commonAnnotations:
 # Images to use (can be overridden per environment)
 images:
   - name: ad-creative-inference
-    newName: your-registry/ad-creative-inference
+    newName: ghcr.io/hassaan-anwar/ad-creative-inferencee
     newTag: latest
 
 # ConfigMap generator (optional - for generating from files)

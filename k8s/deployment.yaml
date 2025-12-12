@@ -28,6 +28,13 @@ spec:
         prometheus.io/port: "8080"
         prometheus.io/path: "/metrics/"
     spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+
+      containers:
+      - name: inference
+        image: ghcr.io/hassaan-anwar/ad-creative-inference:latest
+        imagePullPolicy: IfNotPresent
       containers:
       - name: inference
         image: ad-creative-inference:latest
