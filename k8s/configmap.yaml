@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inference-config
+  namespace: mlops
+  labels:
+    app: ad-creative-inference
+data:
+  # Application configuration
+  LOG_LEVEL: "INFO"
+  ENVIRONMENT: "production"
+  MODEL_TYPE: "template"
+  
+  # CSV data path (will be mounted)
+  CSV_DATA_PATH: "/app/data/ecommerceDataset.csv"
+  
+  # Prometheus metrics
+  METRICS_ENABLED: "true"
+  METRICS_PATH: "/metrics/"
+  
+  # API settings
+  API_WORKERS: "4"
+  API_TIMEOUT: "60"

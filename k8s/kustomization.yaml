@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: mlops
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - ingress.yaml
+
+# Common labels applied to all resources
+commonLabels:
+  project: ad-creative-generator
+  managed-by: kustomize
+
+# Common annotations
+commonAnnotations:
+  description: "E-commerce Ad Creative Generator MLOps Platform"
+  version: "1.0.0"
+
+# Images to use (can be overridden per environment)
+images:
+  - name: ad-creative-inference
+    newName: your-registry/ad-creative-inference
+    newTag: latest
+
+# ConfigMap generator (optional - for generating from files)
+# configMapGenerator:
+#   - name: csv-data
+#     files:
+#       - data/ecommerceDataset.csv
+
+# Resource limits (can customize per environment)
+replicas:
+  - name: ad-creative-inference
+    count: 3

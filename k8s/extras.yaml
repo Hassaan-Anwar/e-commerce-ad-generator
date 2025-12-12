@@ -1,0 +1,81 @@
+# Additional production-ready Kubernetes resources
+
+---
+# PodDisruptionBudget - Ensures minimum availability during disruptions
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ad-creative-inference-pdb
+  namespace: mlops
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: ad-creative-inference
+
+---
+# NetworkPolicy - Restrict traffic to only necessary connections
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ad-creative-inference-netpol
+  namespace: mlops
+spec:
+  podSelector:
+    matchLabels:
+      app: ad-creative-inference
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow traffic from ingress controller
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Allow traffic from Prometheus
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  # Allow DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+  # Allow external HTTPS (for downloading models, etc.)
+  - to:
+    - podSelector: {}
+    ports:
+    - protocol: TCP
+      port: 443
+
+---
+# ServiceMonitor - For Prometheus Operator integration
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ad-creative-inference-metrics
+  namespace: mlops
+  labels:
+    app: ad-creative-inference
+    prometheus: kube-prometheus
+spec:
+  selector:
+    matchLabels:
+      app: ad-creative-inference
+  endpoints:
+  - port: metrics
+    path: /metrics/
+    interval: 30s
+    scrapeTimeout: 10s

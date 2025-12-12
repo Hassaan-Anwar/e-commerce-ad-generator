@@ -81,3 +81,37 @@ docker-build: ## Build Docker image manually
 
 docker-run: ## Run Docker container manually
 	docker run -d -p 8080:8080 --name ad-creative-inference ad-creative-inference:latest
+
+# Kubernetes commands
+k8s-deploy: ## Deploy to Kubernetes cluster
+	kubectl apply -k k8s/
+
+k8s-delete: ## Delete Kubernetes deployment
+	kubectl delete -k k8s/
+
+k8s-status: ## Check Kubernetes deployment status
+	@echo "=== Namespace ==="
+	kubectl get ns mlops
+	@echo "\n=== Pods ==="
+	kubectl get pods -n mlops
+	@echo "\n=== Services ==="
+	kubectl get svc -n mlops
+	@echo "\n=== HPA ==="
+	kubectl get hpa -n mlops
+	@echo "\n=== Ingress ==="
+	kubectl get ingress -n mlops
+
+k8s-logs: ## View Kubernetes pod logs
+	kubectl logs -n mlops -l app=ad-creative-inference --tail=100 -f
+
+k8s-describe: ## Describe Kubernetes deployment
+	kubectl describe deployment ad-creative-inference -n mlops
+
+k8s-scale: ## Scale deployment (usage: make k8s-scale REPLICAS=5)
+	kubectl scale deployment ad-creative-inference -n mlops --replicas=$(REPLICAS)
+
+k8s-restart: ## Restart Kubernetes deployment
+	kubectl rollout restart deployment ad-creative-inference -n mlops
+
+k8s-port-forward: ## Port forward to access service locally
+	kubectl port-forward -n mlops svc/ad-creative-inference 8080:8080
