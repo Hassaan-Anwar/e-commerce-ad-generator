@@ -2,5 +2,5 @@ venv/
 *.csv
 pycache/
 *.pyc
-minikube0linux-amd64
-minikube0linux-amd64.iso
+minikube-linux-amd64
+minikube-linux-amd64.iso
