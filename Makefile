@@ -12,9 +12,12 @@ build: ## Build Docker images
 up: ## Start all services
 	docker-compose up -d
 	@echo "Services started!"
-	@echo "  - Inference API: http://localhost:8080"
-	@echo "  - Prometheus:    http://localhost:9090"
-	@echo "  - Grafana:       http://localhost:3000 (admin/admin)"
+	@echo "  - Inference API:  http://localhost:8080"
+	@echo "  - Streamlit UI:   http://localhost:8501"
+	@echo "  - Airflow:        http://localhost:8081 (admin/admin)"
+	@echo "  - MLflow:         http://localhost:5000"
+	@echo "  - Prometheus:     http://localhost:9090"
+	@echo "  - Grafana:        http://localhost:3000 (admin/admin)"
 
 down: ## Stop all services
 	docker-compose down

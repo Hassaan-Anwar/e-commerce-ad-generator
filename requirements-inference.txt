@@ -1,0 +1,25 @@
+# Core inference dependencies
+fastapi==0.124.0
+uvicorn==0.38.0
+pydantic==2.12.5
+prometheus_client==0.23.1
+
+# Data processing
+pandas==2.3.3
+numpy==2.3.5
+pyarrow==22.0.0
+
+# ML
+transformers==4.57.3
+tokenizers==0.22.1
+huggingface-hub==0.36.0
+safetensors==0.7.0
+regex==2025.11.3
+filelock==3.20.0
+
+# MLflow
+mlflow==3.7.0
+
+# Utils
+python-dotenv==1.2.1
+requests==2.32.5

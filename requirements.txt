@@ -3,7 +3,7 @@ annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.12.0
 blinker==1.9.0
-cachetools==6.2.2
+cachetools>=5.0.0,<7.0.0
 certifi==2025.11.12
 cffi==2.0.0
 charset-normalizer==3.4.4
@@ -50,7 +50,7 @@ opentelemetry-api==1.39.0
 opentelemetry-proto==1.39.0
 opentelemetry-sdk==1.39.0
 opentelemetry-semantic-conventions==0.60b0
-packaging==25.0
+packaging>=20.0,<25
 pandas==2.3.3
 pillow==12.0.0
 pluggy==1.6.0
@@ -91,3 +91,10 @@ urllib3==2.6.0
 uvicorn==0.38.0
 Werkzeug==3.1.4
 zipp==3.23.0
+
+# Streamlit dependencies
+streamlit==1.40.0
+plotly==5.24.1
+
+# Airflow dependencies (for DAGs)
+apache-airflow==2.8.0
