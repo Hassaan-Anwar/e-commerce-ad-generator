@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generation History - Ad Creative Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .creative-box {
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border-left: 5px solid #1f77b4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .history-item {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .history-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-history"></i> Generation History</h1>
+                <div>
+                    <a href="/" class="btn btn-primary me-2">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                    <button class="btn btn-danger" id="clearHistoryBtn">
+                        <i class="fas fa-trash"></i> Clear History
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="minQuality" class="form-label">Minimum Quality: <span id="qualityValue">0.00</span></label>
+                <input type="range" class="form-range" id="minQuality" min="0" max="1" step="0.1" value="0">
+            </div>
+
+            <div id="historyContainer">
+                {% if not history %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-inbox"></i> No history yet. Generate your first creative!
+                </div>
+                {% else %}
+                <p class="text-muted">Showing {{ history|length }} items</p>
+                
+                {% for item in history %}
+                <div class="history-item" data-quality="{{ item.quality }}">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-6">
+                            <h5>{{ item.title }}</h5>
+                            <small class="text-muted">{{ item.timestamp[:19] }}</small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="badge bg-{{ item.quality_color }} me-2">
+                                Quality: {{ "%.2f"|format(item.quality) }}
+                            </span>
+                            <span class="badge bg-secondary me-2">{{ item.model_type }}</span>
+                            <span class="badge bg-info">{{ item.category }}</span>
+                        </div>
+                    </div>
+
+                    <div class="creative-box">
+                        {{ item.creative }}
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-3">
+                            <strong>Quality:</strong> {{ "%.3f"|format(item.quality) }}
+                        </div>
+                        <div class="col-3">
+                            <strong>Model:</strong> {{ item.model_type }}
+                        </div>
+                        <div class="col-3">
+                            <strong>Category:</strong> {{ item.category }}
+                        </div>
+                        <div class="col-3">
+                            <span class="badge bg-{{ item.quality_color }}">{{ item.quality_label }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Quality filter
+        const minQualitySlider = document.getElementById('minQuality');
+        const qualityValue = document.getElementById('qualityValue');
+        const historyItems = document.querySelectorAll('.history-item');
+
+        minQualitySlider.addEventListener('input', (e) => {
+            const minQuality = parseFloat(e.target.value);
+            qualityValue.textContent = minQuality.toFixed(2);
+
+            let visibleCount = 0;
+            historyItems.forEach(item => {
+                const itemQuality = parseFloat(item.dataset.quality);
+                if (itemQuality >= minQuality) {
+                    item.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Clear history
+        document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+            if (confirm('Are you sure you want to clear all history?')) {
+                try {
+                    await fetch('/api/history/clear', { method: 'POST' });
+                    location.reload();
+                } catch (error) {
+                    alert('Error clearing history: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad Creative Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1f77b4;
+            --secondary-color: #ff7f0e;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .creative-box {
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border-left: 5px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 150px;
+        }
+        .status-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .metric-card {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+        }
+        .loading {
+            display: none;
+        }
+        .loading.active {
+            display: block;
+        }
+        .sidebar {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .service-link {
+            display: block;
+            padding: 8px;
+            margin: 5px 0;
+            text-decoration: none;
+            color: #495057;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .service-link:hover {
+            background: #e9ecef;
+            padding-left: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <div class="header">
+                <h1><i class="fas fa-paint-brush"></i> Ad Creative Generator</h1>
+                <p class="text-muted">Generate AI-powered ad creatives for e-commerce products</p>
+                {% if api_status == 'connected' %}
+                <span class="badge bg-success status-badge"><i class="fas fa-check-circle"></i> API Connected</span>
+                {% else %}
+                <span class="badge bg-danger status-badge"><i class="fas fa-times-circle"></i> API Offline</span>
+                {% endif %}
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-edit"></i> Product Information</h5>
+                            
+                            <div class="btn-group mb-3" role="group">
+                                <input type="radio" class="btn-check" name="inputMethod" id="manualInput" checked>
+                                <label class="btn btn-outline-primary" for="manualInput">Manual Entry</label>
+                                
+                                <input type="radio" class="btn-check" name="inputMethod" id="sampleInput">
+                                <label class="btn btn-outline-primary" for="sampleInput">Random Sample</label>
+                            </div>
+
+                            <button class="btn btn-secondary mb-3" id="loadSampleBtn" style="display:none;">
+                                <i class="fas fa-dice"></i> Load Random Product
+                            </button>
+
+                            <form id="generateForm">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Product Title *</label>
+                                    <input type="text" class="form-control" id="title" required 
+                                           placeholder="e.g., Wireless Bluetooth Headphones">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Product Description *</label>
+                                    <textarea class="form-control" id="description" rows="4" required 
+                                              placeholder="e.g., Premium noise-cancelling headphones with 30-hour battery life"></textarea>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="brand" class="form-label">Brand (Optional)</label>
+                                        <input type="text" class="form-control" id="brand" 
+                                               placeholder="e.g., TechAudio">
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="category" class="form-label">Category</label>
+                                        <select class="form-select" id="category">
+                                            <option>Electronics</option>
+                                            <option>Clothing & Accessories</option>
+                                            <option>Household</option>
+                                            <option>Books</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2 d-md-flex">
+                                    <button type="submit" class="btn btn-primary btn-generate flex-fill">
+                                        <i class="fas fa-magic"></i> Generate Creative
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" id="clearBtn">
+                                        <i class="fas fa-redo"></i> Clear
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="loading mt-3" id="loading">
+                                <div class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="mt-2">Generating creative...</p>
+                                </div>
+                            </div>
+
+                            <div id="result" style="display:none;">
+                                <div class="alert alert-success mt-3">
+                                    <i class="fas fa-check-circle"></i> Creative generated successfully!
+                                </div>
+
+                                <div class="creative-box" id="creativeText">
+                                    <!-- Generated creative will appear here -->
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="metric-card">
+                                            <h6>Quality Score</h6>
+                                            <h3 id="qualityScore">-</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="metric-card">
+                                            <h6>Rating</h6>
+                                            <h5 id="qualityLabel">-</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="metric-card">
+                                            <h6>Model</h6>
+                                            <h5 id="modelType">-</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="metric-card">
+                                            <h6>Time</h6>
+                                            <h5 id="elapsedTime">-</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-success mt-3" id="downloadBtn">
+                                    <i class="fas fa-download"></i> Download Creative
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="sidebar">
+                        <h5><i class="fas fa-chart-bar"></i> Session Stats</h5>
+                        <div class="metric-card">
+                            <h6>Creatives Generated</h6>
+                            <h3>{{ stats.total_generated }}</h3>
+                        </div>
+                        {% if stats.avg_quality > 0 %}
+                        <div class="metric-card">
+                            <h6>Average Quality</h6>
+                            <h3>{{ "%.2f"|format(stats.avg_quality) }}</h3>
+                        </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <h5><i class="fas fa-link"></i> Services</h5>
+                        <a href="http://localhost:8080/docs" target="_blank" class="service-link">
+                            <i class="fas fa-book"></i> API Documentation
+                        </a>
+                        <a href="http://localhost:9090" target="_blank" class="service-link">
+                            <i class="fas fa-chart-line"></i> Prometheus
+                        </a>
+                        <a href="http://localhost:3000" target="_blank" class="service-link">
+                            <i class="fas fa-chart-area"></i> Grafana
+                        </a>
+                        <a href="http://localhost:5000" target="_blank" class="service-link">
+                            <i class="fas fa-flask"></i> MLflow
+                        </a>
+                        <a href="http://localhost:8081" target="_blank" class="service-link">
+                            <i class="fas fa-wind"></i> Airflow
+                        </a>
+                        <a href="/history" class="service-link">
+                            <i class="fas fa-history"></i> View History
+                        </a>
+
+                        <hr>
+
+                        <h5><i class="fas fa-lightbulb"></i> Tips</h5>
+                        <div class="alert alert-info">
+                            <strong>Good Descriptions:</strong>
+                            <ul class="mb-0">
+                                <li>Highlight key features</li>
+                                <li>Mention benefits</li>
+                                <li>Be specific</li>
+                                <li>Keep it concise</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentCreative = '';
+        let startTime = 0;
+
+        // Input method toggle
+        document.querySelectorAll('input[name="inputMethod"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.id === 'sampleInput') {
+                    document.getElementById('loadSampleBtn').style.display = 'block';
+                } else {
+                    document.getElementById('loadSampleBtn').style.display = 'none';
+                }
+            });
+        });
+
+        // Load sample
+        document.getElementById('loadSampleBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/sample');
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                document.getElementById('title').value = data.title || '';
+                document.getElementById('description').value = data.description || '';
+                document.getElementById('brand').value = data.brand || '';
+                document.getElementById('category').value = data.category || 'Electronics';
+            } catch (error) {
+                alert('Error loading sample: ' + error.message);
+            }
+        });
+
+        // Generate form
+        document.getElementById('generateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const brand = document.getElementById('brand').value;
+            const category = document.getElementById('category').value;
+
+            if (!title || !description) {
+                alert('Please provide both title and description');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('result').style.display = 'none';
+            
+            startTime = Date.now();
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        brand: brand || null,
+                        category,
+                        use_ml_model: false
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+                currentCreative = data.creative;
+
+                // Display result
+                document.getElementById('creativeText').innerHTML = `<strong>📢 Generated Ad Creative</strong><br><br>${data.creative}`;
+                document.getElementById('qualityScore').textContent = data.quality.toFixed(2);
+                document.getElementById('modelType').textContent = data.model_type.toUpperCase();
+                document.getElementById('elapsedTime').textContent = elapsed + 's';
+                
+                // Quality label
+                let qualityLabel = '';
+                let qualityClass = '';
+                if (data.quality >= 0.9) {
+                    qualityLabel = 'Excellent ⭐⭐⭐';
+                    qualityClass = 'badge bg-success';
+                } else if (data.quality >= 0.8) {
+                    qualityLabel = 'Good ⭐⭐';
+                    qualityClass = 'badge bg-info';
+                } else if (data.quality >= 0.7) {
+                    qualityLabel = 'Fair ⭐';
+                    qualityClass = 'badge bg-warning';
+                } else {
+                    qualityLabel = 'Needs Work';
+                    qualityClass = 'badge bg-danger';
+                }
+                document.getElementById('qualityLabel').innerHTML = `<span class="${qualityClass}">${qualityLabel}</span>`;
+
+                document.getElementById('result').style.display = 'block';
+                
+                // Reload to update stats
+                setTimeout(() => location.reload(), 2000);
+
+            } catch (error) {
+                alert('Error generating creative: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        });
+
+        // Clear button
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('generateForm').reset();
+            document.getElementById('result').style.display = 'none';
+        });
+
+        // Download button
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const blob = new Blob([currentCreative], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ad_creative_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>

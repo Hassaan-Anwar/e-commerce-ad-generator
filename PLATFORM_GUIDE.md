@@ -6,20 +6,13 @@
 # 1. Start all services
 make up
 
-# 2. Initialize Airflow (first time only)
-docker exec airflow-webserver airflow db init
-docker exec airflow-webserver airflow users create \
-  --username admin \
-  --password admin \
-  --firstname Admin \
-  --lastname User \
-  --role Admin \
-  --email admin@example.com
+# 2. In a new terminal, start the web UI
+pip install streamlit requests
+streamlit run simple_ui.py
 
 # 3. Access services
 # - Web UI (Streamlit):  http://localhost:8501
-# - Inference API:       http://localhost:8080
-# - Airflow:             http://localhost:8081 (admin/admin)
+# - Inference API:       http://localhost:8080/docs
 # - MLflow:              http://localhost:5000
 # - Prometheus:          http://localhost:9090
 # - Grafana:             http://localhost:3000 (admin/admin)
@@ -52,12 +45,41 @@ docker exec airflow-webserver airflow users create \
 - `GET /products/sample` - Get random product
 - `GET /products/categories` - List categories
 
-### 3. **Airflow** (Port 8081)
-- Workflow orchestration
-- Data ingestion pipeline (daily at 2 AM)
-- Model training pipeline (weekly on Sundays)
+### 3. **Airflow** (Run Locally)
+- Workflow orchestration for data pipelines
+- DAGs defined in `airflow_dags/`
+- Run locally with Apache Airflow
 
-**DAGs:**
+**Setup Airflow:**
+```bash
+# Install Airflow
+pip install apache-airflow==2.8.0
+
+# Set AIRFLOW_HOME
+export AIRFLOW_HOME=~/airflow
+
+# Copy DAGs
+mkdir -p ~/airflow/dags
+cp airflow_dags/*.py ~/airflow/dags/
+
+# Initialize database
+airflow db init
+
+# Create admin user
+airflow users create \
+  --username admin \
+  --password admin \
+  --firstname Admin \
+  --lastname User \
+  --role Admin \
+  --email admin@example.com
+
+# Start services
+airflow webserver --port 8081 &
+airflow scheduler &
+```
+
+**DAGs Available:**
 - `data_ingestion_pipeline` - Fetch, validate, extract features, push to feature store
 - `model_training_pipeline` - Load data, train, evaluate, register in MLflow
 
@@ -96,10 +118,17 @@ docker exec airflow-webserver airflow users create \
 
 ## 🎨 Using the Web UI
 
-### Step 1: Open Streamlit
+### Start the UI
 ```bash
-open http://localhost:8501
+# Install dependencies
+pip install streamlit requests
+
+# Run the UI
+streamlit run simple_ui.py
 ```
+
+### Step 1: Open Browser
+Browser will auto-open to http://localhost:8501
 
 ### Step 2: Generate Creative
 
@@ -127,7 +156,10 @@ open http://localhost:8501
 - Check category breakdown
 - Track quality trends
 
-## 🔄 Data & Model Lifecycle
+## 🔄 Data & Model Lifecycle (Using Airflow)
+
+### Setup Airflow First
+See "Airflow (Run Locally)" section above for setup instructions.
 
 ### Data Ingestion Flow
 ```
@@ -136,10 +168,11 @@ CSV/DB/API → Fetch → Validate → Extract Features → Feature Store → Che
 
 **Trigger manually:**
 ```bash
-# Via Airflow UI
-1. Go to http://localhost:8081
-2. Enable "data_ingestion_pipeline" DAG
-3. Click "Trigger DAG"
+# Via Airflow UI (after setup)
+1. Start Airflow: airflow webserver & airflow scheduler &
+2. Go to http://localhost:8081
+3. Enable "data_ingestion_pipeline" DAG
+4. Click "Trigger DAG"
 ```
 
 ### Model Training Flow
@@ -149,10 +182,11 @@ Feature Store → Split Data → Train → Evaluate → MLflow → Register → 
 
 **Trigger manually:**
 ```bash
-# Via Airflow UI
-1. Go to http://localhost:8081
-2. Enable "model_training_pipeline" DAG
-3. Click "Trigger DAG"
+# Via Airflow UI (after setup)
+1. Start Airflow: airflow webserver & airflow scheduler &
+2. Go to http://localhost:8081
+3. Enable "model_training_pipeline" DAG
+4. Click "Trigger DAG"
 ```
 
 ### MLflow Tracking
@@ -218,25 +252,32 @@ done
 
 ## 🔧 Troubleshooting
 
-### Streamlit not loading
+### Web UI not loading
 ```bash
-# Check container
-docker ps | grep streamlit
+# Make sure API is running
+curl http://localhost:8080/health
 
-# View logs
-docker logs streamlit-ui
+# Install Streamlit
+pip install streamlit requests
 
-# Restart
-docker-compose restart streamlit
+# Run UI
+streamlit run simple_ui.py
 ```
 
-### Airflow database error
+### Airflow setup
 ```bash
-# Initialize database
-docker exec airflow-webserver airflow db init
+# Install Airflow
+pip install apache-airflow==2.8.0
 
-# Upgrade if needed
-docker exec airflow-webserver airflow db upgrade
+# Set home directory
+export AIRFLOW_HOME=~/airflow
+
+# Initialize
+airflow db init
+
+# Start services
+airflow webserver --port 8081 &
+airflow scheduler &
 ```
 
 ### MLflow not accessible
