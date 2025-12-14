@@ -7,7 +7,7 @@
 
 An end-to-end MLOps system for generating AI-powered e-commerce ad creatives with full production infrastructure including monitoring, orchestration, autoscaling, and automated deployment capabilities.
 
-**🚀 Live Demo:** [View API Documentation (Swagger)](https://ad-generator-app.azurewebsites.net/docs)
+**🚀 Live Demo:** [View API Documentation](https://ad-generator-app.azurewebsites.net/docs)
 
 
 
