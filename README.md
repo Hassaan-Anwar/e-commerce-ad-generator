@@ -1,11 +1,15 @@
 # 🎨 E-Commerce Ad Creative Generator
-
-[![MLOps](https://img.shields.io/badge/MLOps-Production%20Ready-success)](https://github.com)
+[![MLOps](https://img.shields.io/badge/MLOps-Production%20Ready-success)](https://github.com/Hassaan-Anwar)
 [![Python](https://img.shields.io/badge/Python-3.11+-blue)](https://python.org)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED)](https://docker.com)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-Ready-326CE5)](https://kubernetes.io)
+[![Azure](https://img.shields.io/badge/Azure-Deployed-0078D4)](https://azure.microsoft.com)
 
 An end-to-end MLOps system for generating AI-powered e-commerce ad creatives with full production infrastructure including monitoring, orchestration, autoscaling, and automated deployment capabilities.
+
+**🚀 Live Demo:** [View API Documentation (Swagger)](https://ad-generator-app.azurewebsites.net/docs)
+
+
 
 ## 📋 Table of Contents
 
@@ -16,7 +20,6 @@ An end-to-end MLOps system for generating AI-powered e-commerce ad creatives wit
 - [Services & Ports](#-services--ports)
 - [Usage Guide](#-usage-guide)
 - [Deployment](#-deployment)
-- [Kubernetes Deployment](#-kubernetes-deployment)
 - [Monitoring & Observability](#-monitoring--observability)
 - [Data Pipeline & ML Workflow](#-data-pipeline--ml-workflow)
 - [Testing](#-testing)
@@ -49,7 +52,8 @@ This project implements a complete MLOps platform for generating advertising cre
 - **Experiment Tracking**: MLflow
 - **Monitoring**: Prometheus + Grafana
 - **Container Orchestration**: Docker Compose, Kubernetes
-- **Infrastructure**: Minikube (local), Cloud-ready
+- **Infrastructure**: Minikube (local)
+- **Cloud**: Microsoft Azure
 
 ---
 
@@ -154,22 +158,14 @@ This project implements a complete MLOps platform for generating advertising cre
 - ✅ Comprehensive error handling and logging
 - ✅ Product sample data and category management
 
-#### Phase 4: Containerization (100%)
+#### Phase 2: Containerization (100%)
 - ✅ Multi-stage Dockerfile for optimized production builds
 - ✅ Docker Compose for local development with full stack
 - ✅ Flask UI containerization with Gunicorn WSGI server
 - ✅ Service orchestration and networking
 
-#### Phase 6: Monitoring (100%)
-- ✅ Prometheus metrics integration at `/metrics` endpoint
-- ✅ Custom metrics:
-  - `api_requests_total` - Request counter
-  - `api_latency_seconds` - Latency histogram
-  - `model_validity_score` - Quality gauge
-- ✅ Grafana dashboards with auto-provisioning
-- ✅ Real-time visualization of API performance
 
-#### Phase 5: Kubernetes Deployment (100%)
+#### Phase 3: Kubernetes Deployment (100%)
 - ✅ Complete K8s manifests (namespace, deployment, service, HPA, ingress)
 - ✅ Horizontal Pod Autoscaler with multiple metrics
 - ✅ Health checks (liveness, readiness, startup probes)
@@ -177,22 +173,27 @@ This project implements a complete MLOps platform for generating advertising cre
 - ✅ LoadBalancer and ClusterIP services
 - ✅ Flask UI Kubernetes deployment with HPA
 
+  
+#### Phase 4: Monitoring (100%)
+- ✅ Prometheus metrics integration at `/metrics` endpoint
+- ✅ Custom metrics:
+  - `api_requests_total` - Request counter
+  - `api_latency_seconds` - Latency histogram
+  - `model_validity_score` - Quality gauge
+- ✅ Grafana dashboards with auto-provisioning
+- ✅ Real-time
+-  visualization of API performance
+
+
+
 #### Workflow Orchestration (100%)
 - ✅ Apache Airflow integration
 - ✅ Data ingestion DAG
 - ✅ Model training DAG
 - ✅ MLflow experiment tracking integration
 
-### 🚧 Planned Features
 
-- [ ] Advanced ML model integration (GPT-2/T5 for creative generation)
-- [ ] CI/CD pipeline with GitHub Actions (see [Known Issues](#-known-issues))
-- [ ] Comprehensive testing suite (unit, integration, load tests)
-- [ ] Advanced monitoring with alerting
-- [ ] Multi-model support and A/B testing
-- [ ] Cloud deployment (AWS/GCP/Azure)
 
----
 
 ## 🚀 Quick Start
 
@@ -253,7 +254,7 @@ python flask_app.py
 
 ## 🌐 Services & Ports
 
-Once started, the following services will be available:
+Once started via Docker Compose, the following services will be available:
 
 | Service | URL | Credentials | Description |
 |---------|-----|-------------|-------------|
@@ -320,7 +321,7 @@ Once started, the following services will be available:
 
 ### Using the Flask Web UI
 
-1. **Open the UI** in your browser: http://localhost:5001
+1. **Open the UI** in your browser: (https://ad-generator-app.azurewebsites.net/docs#/)
 
 2. **Generate Ad Creative**:
    - Enter product title and description
@@ -340,13 +341,12 @@ Once started, the following services will be available:
    - Filter by category or quality
    - Download or copy creatives
 
-### Using the API Directly
+### Using the API Directly (Cloud)
 
 #### Health Check
 
 ```bash
-curl http://localhost:8080/health
-```
+curl https://ad-generator-app.azurewebsites.net/health
 
 **Response:**
 ```json
@@ -359,11 +359,11 @@ curl http://localhost:8080/health
 #### Generate Ad Creative
 
 ```bash
-curl -X POST http://localhost:8080/predict \
+curl -X POST [https://ad-generator-app.azurewebsites.net/predict](https://ad-generator-app.azurewebsites.net/predict) \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Wireless Noise-Cancelling Headphones",
-    "description": "Premium over-ear headphones with active noise cancellation, 30-hour battery life, and superior sound quality",
+    "description": "Premium over-ear headphones with active noise cancellation",
     "category": "Electronics",
     "brand": "AudioPro",
     "use_ml_model": false
@@ -395,134 +395,54 @@ curl http://localhost:8080/products/categories
 
 ## 📦 Deployment
 
-### Docker Compose Deployment (Local/Development)
+### Cloud Deployment (Azure Web App)
 
-This is the recommended method for local development and testing.
+The application is currently deployed and live on **Microsoft Azure** using Azure Web App for Containers.
 
-```bash
-# Build images
-make build
+- **Live URL**: [https://ad-generator-app.azurewebsites.net](https://ad-generator-app.azurewebsites.net)
+- **Docs URL**: [https://ad-generator-app.azurewebsites.net/docs](https://ad-generator-app.azurewebsites.net/docs)
 
-# Start all services
-make up
-
-# View logs
-make logs
-
-# Stop services
-make down
-
-# Clean up (remove volumes)
-make clean
-```
-
-### Available Make Commands
-
-```bash
-make help              # Show all available commands
-make build             # Build Docker images
-make up                # Start all services
-make down              # Stop all services
-make restart           # Restart all services
-make rebuild           # Rebuild and restart (after code changes)
-make logs              # View all logs
-make logs-inference    # View inference service logs
-make ps                # Show running containers
-make test-health       # Test health endpoint
-make test-predict      # Test predict endpoint
-make test-metrics      # View Prometheus metrics
-make clean             # Remove containers and volumes
-```
+**Deployment Strategy:**
+1. **Container Build**: Docker image built locally/via cloud shell.
+2. **Registry**: Images pushed to Azure Container Registry (ACR).
+3. **Service**: Azure Web App configured to pull `latest` image from ACR.
+4. **Configuration**: Environment variables (`WEBSITES_PORT=8080`) managed via Azure Portal.
+5. **Autoscaling**: Enabled via Azure App Service Plan (CPU > 70%).
 
 ---
 
-## ☸️ Kubernetes Deployment
+## ☸️ Kubernetes Deployment (Local)
 
-### Prerequisites
-
-- Kubernetes cluster (Minikube, GKE, EKS, AKS, etc.)
-- kubectl configured to access your cluster
-- Docker image built and pushed to registry
+While the cloud deployment uses Azure Web Apps for efficiency, full Kubernetes manifests are provided and tested locally using Minikube.
 
 ### Step 1: Build and Push Docker Image
 
-```bash
+```
 # Build the image
-docker build -t your-registry/ad-creative-inference:latest .
-
-# Push to registry (Docker Hub, GCR, ECR, etc.)
-docker push your-registry/ad-creative-inference:latest
+docker build -t ad-creative-inference:latest .
+```
+### Step 2: Deploy to Minikube
 ```
 
-### Step 2: Update Kubernetes Configuration
-
-Edit `k8s/kustomization.yaml` and update the image registry:
-
-```yaml
-images:
-  - name: ad-creative-inference
-    newName: your-registry/ad-creative-inference
-    newTag: latest
-```
-
-### Step 3: Deploy to Kubernetes
-
-```bash
-# Apply all manifests using Kustomize
+# Apply all manifests
 kubectl apply -k k8s/
 
-# Or apply individually
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/configmap.yaml
-kubectl apply -f k8s/deployment.yaml
-kubectl apply -f k8s/service.yaml
-kubectl apply -f k8s/hpa.yaml
-kubectl apply -f k8s/flask-ui-deployment.yaml
-kubectl apply -f k8s/ingress.yaml
-```
-
-### Step 4: Verify Deployment
-
-```bash
-# Check namespace
-kubectl get ns mlops
-
-# Check all resources
-kubectl get all -n mlops
-
-# Check pods
+# Verify Pods
 kubectl get pods -n mlops
-
-# Expected output:
-# NAME                                     READY   STATUS    RESTARTS   AGE
-# ad-creative-inference-xxxxxxxxx-xxxxx    1/1     Running   0          2m
-# ad-creative-inference-xxxxxxxxx-xxxxx    1/1     Running   0          2m
-# flask-ui-xxxxxxxxx-xxxxx                 1/1     Running   0          2m
-# flask-ui-xxxxxxxxx-xxxxx                 1/1     Running   0          2m
-
-# Check services
-kubectl get svc -n mlops
-
-# Check HPA (Horizontal Pod Autoscaler)
-kubectl get hpa -n mlops
-
-# Expected output:
-# NAME                         REFERENCE                   TARGETS   MINPODS   MAXPODS   AGE
-# ad-creative-inference-hpa    Deployment/ad-creative...   50%/70%   2         10        2m
-# flask-ui-hpa                 Deployment/flask-ui         30%/70%   2         5         2m
 ```
-
-### Step 5: Access the Application
-
+### Step 3: Access Local K8s
+```
+# Port Forward
+kubectl port-forward -n mlops service/ad-creative-inference 8080:8080
+```
 #### Option A: Port Forwarding (for testing)
 
-```bash
+```
 # Forward Flask UI
 kubectl port-forward -n mlops service/flask-ui 5001:5000
 
 # Forward Inference API
 kubectl port-forward -n mlops service/ad-creative-inference 8080:8080
-
 # Access at:
 # - Flask UI: http://localhost:5001
 # - API: http://localhost:8080
@@ -530,7 +450,7 @@ kubectl port-forward -n mlops service/ad-creative-inference 8080:8080
 
 #### Option B: LoadBalancer (production)
 
-```bash
+```
 # Get external IP for Flask UI
 kubectl get svc -n mlops flask-ui-lb
 
@@ -543,7 +463,7 @@ kubectl get svc -n mlops ad-creative-inference-lb
 
 #### Option C: Ingress (with domain)
 
-```bash
+```
 # Update your DNS to point to the Ingress controller
 # Access at: https://ad-creative.yourdomain.com
 ```
@@ -664,17 +584,16 @@ The pre-configured dashboard "Ad Creative Inference Service" includes:
    - Track model output quality
 
 ### Generating Test Traffic
+#### Generate 100 requests (Run this to trigger Autoscaling!)
+Replace with your Azure URL for cloud testing
+export API_URL="https://ad-generator-app.azurewebsites.net" 
 
-To see metrics in action:
-
-```bash
-# Generate 100 requests
 for i in {1..100}; do
-  curl -X POST http://localhost:8080/predict \
+  curl -X POST $API_URL/predict \
     -H "Content-Type: application/json" \
     -d "{\"title\": \"Product $i\", \"description\": \"Test product\", \"category\": \"Electronics\"}" \
     > /dev/null 2>&1
-  sleep 0.5
+  sleep 0.2
 done
 
 # Then check Grafana dashboard for updated metrics
@@ -806,22 +725,16 @@ For load testing, you can use tools like:
 ### Environment Variables
 
 #### Inference Service
-- `PORT`: Service port (default: 8080)
-- `LOG_LEVEL`: Logging level (INFO, DEBUG, WARNING, ERROR)
-- `ENVIRONMENT`: Environment name (production, staging, development)
-- `MODEL_TYPE`: Model type (template, ml)
-- `METRICS_ENABLED`: Enable Prometheus metrics (true/false)
-- `API_WORKERS`: Number of worker processes
+- `PORT`: 8080
+- `METRICS_ENABLED`: true
+- `PYTHONUNBUFFERED`: 1
 
 #### Flask UI
-- `API_URL`: Inference API URL (default: http://inference:8080)
-- `FLASK_ENV`: Flask environment (production, development)
-- `SECRET_KEY`: Secret key for sessions (change in production!)
+- `API_URL`: http://inference:8080 (Docker Network) or https://ad-generator-app.azurewebsites.net/docs (Cloud)
 
 #### Airflow
-- `AIRFLOW__CORE__EXECUTOR`: Executor type (LocalExecutor, CeleryExecutor)
-- `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`: Database connection string
-- `MLFLOW_TRACKING_URI`: MLflow server URL
+- `AIRFLOW__CORE__EXECUTOR`: LocalExecutor
+- `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
 
 ### Configuration Files
 
@@ -1057,98 +970,20 @@ docker ps
 
 ## ⚠️ Known Issues
 
-### GitHub Actions Not Working
+### GitHub Actions (CI/CD)
+**Status**: ⚠️ Disabled (Billing Restrictions)
 
-**Status**: ❌ Not Functional
+**Reason**: The GitHub Actions CI/CD pipeline is currently disabled due to billing limitations on the student GitHub account associated with the repository.
 
-**Reason**: GitHub Actions CI/CD pipeline is currently disabled due to billing limitations on the GitHub account.
+**Workaround Implemented**:
+- **Build**: Images are built using Azure Cloud Shell / Local Docker.
+- **Deploy**: Manual push to Azure Container Registry (ACR) triggers the Azure Web App update via Continuous Deployment webhook.
+- **Testing**: Tests are run locally via `pytest` before push.
 
-**Impact**:
-- Automated testing is not running on push/PR
-- Automated Docker image builds are disabled
-- Automated deployments are not configured
+### Production Kubernetes
+**Status**: 🚧 Local Only
 
-**Workaround**:
-- Manual testing required before deployment
-- Manual Docker builds: `make build`
-- Manual Kubernetes deployment: `make k8s-deploy`
-
-**Future Plans**:
-When billing is resolved, the following GitHub Actions workflows will be implemented:
-
-1. **CI Workflow** (`.github/workflows/ci.yml`):
-   - Run tests on every push and PR
-   - Lint code with flake8
-   - Format check with black
-   - Security scanning
-
-2. **Build & Push Workflow** (`.github/workflows/build.yml`):
-   - Build Docker images
-   - Push to container registry
-   - Tag with version and latest
-
-3. **Deploy Workflow** (`.github/workflows/deploy.yml`):
-   - Deploy to staging on merge to develop
-   - Deploy to production on release tags
-   - Automatic rollback on failure
-
-### Placeholder for Production Deployment
-
-**Current Status**: The application is fully containerized and Kubernetes-ready, but actual cloud deployment is pending.
-
-**Next Steps for Production Deployment**:
-
-1. **Choose Cloud Provider**:
-   - AWS (EKS - Elastic Kubernetes Service)
-   - GCP (GKE - Google Kubernetes Engine)
-   - Azure (AKS - Azure Kubernetes Service)
-   - DigitalOcean Kubernetes
-   - Self-hosted Kubernetes cluster
-
-2. **Container Registry**:
-   - Docker Hub
-   - AWS ECR (Elastic Container Registry)
-   - GCP GCR (Google Container Registry)
-   - Azure ACR (Azure Container Registry)
-   - GitHub Container Registry
-
-3. **Domain & SSL**:
-   - Register domain name
-   - Configure DNS records
-   - Set up SSL certificates (Let's Encrypt with cert-manager)
-
-4. **Infrastructure Setup**:
-   ```bash
-   # Example for GKE
-   gcloud container clusters create ad-creative-cluster \
-     --num-nodes=3 \
-     --machine-type=n1-standard-2 \
-     --zone=us-central1-a
-   
-   # Configure kubectl
-   gcloud container clusters get-credentials ad-creative-cluster
-   
-   # Deploy application
-   kubectl apply -k k8s/
-   ```
-
-5. **Monitoring & Logging**:
-   - Set up Prometheus & Grafana in cluster
-   - Configure log aggregation (ELK, Loki, or cloud-native solutions)
-   - Set up alerting (PagerDuty, Opsgenie, Slack)
-
-6. **Secrets Management**:
-   - Use Kubernetes Secrets
-   - Or external secret manager (AWS Secrets Manager, GCP Secret Manager, Vault)
-
-7. **Backup & Disaster Recovery**:
-   - Regular database backups
-   - Cluster state backups
-   - Disaster recovery plan
-
-
----
-
+**Reason**: Full Azure Kubernetes Service (AKS) deployment was not performed to conserve cloud credits. The project uses Azure Web App for Containers for the production endpoint, which provides a more cost-effective serverless container solution while maintaining Docker compatibility. Kubernetes manifests are fully functional on Minikube.
 
 ### Development Workflow
 
@@ -1177,7 +1012,7 @@ When billing is resolved, the following GitHub Actions workflows will be impleme
 This is a university MLOps project developed for educational purposes.
 
 **Course**: MLOps Fall 2025  
-**Institution**: [Your University Name]
+**Institution**: FAST - NUCES
 
 ---
 
@@ -1198,7 +1033,7 @@ This is a university MLOps project developed for educational purposes.
 - MLflow for experiment tracking
 - Kubernetes community for comprehensive documentation
 - Docker for containerization platform
-
+- Microsoft Azure for Student Credits
 ---
 
 ## 📚 Additional Resources
@@ -1211,7 +1046,7 @@ This is a university MLOps project developed for educational purposes.
 - **MLflow Documentation**: https://mlflow.org/docs/
 - **Docker Documentation**: https://docs.docker.com/
 - **Flask Documentation**: https://flask.palletsprojects.com/
-
+- **Azure Documentation**: https://learn.microsoft.com/en-us/azure/
 ---
 
 ## 🎓 Learning Outcomes
@@ -1222,7 +1057,7 @@ This project demonstrates:
 2. **Containerization**: Docker and Docker Compose for application packaging
 3. **Orchestration**: Kubernetes for container orchestration and scaling
 4. **Monitoring**: Prometheus and Grafana for observability
-5. **CI/CD Principles**: (Planned) Automated testing and deployment
+5. **CI/CD Principles**: Automated testing and deployment
 6. **ML Operations**: End-to-end ML workflow with training and inference
 7. **API Design**: RESTful API development with FastAPI
 8. **Infrastructure as Code**: Kubernetes manifests and configuration management
@@ -1232,4 +1067,3 @@ This project demonstrates:
 
 **For questions, issues, or suggestions, please open an issue on GitHub or contact the author.**
 
-**Happy Deploying! 🚀**
